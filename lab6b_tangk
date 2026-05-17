@@ -1,0 +1,112 @@
+"""
+Author: Karen Tang
+Date: May 17, 2026
+FileName: coffee_machine.py
+Purpose: Build a coffee machine
+"""
+
+
+class CoffeeMachine:
+    def __init__(self, machine_name, water=1000, beans=500, milk=300):
+        self.machine_name = machine_name
+        self.water = water  # in mL
+        self.beans = beans  # in grams
+        self.milk = milk    # in mL
+        self.cups_made = 0
+        self.profit = 0.0
+        self.maintenance_count = 0
+        
+        # Coffee recipes and prices
+        self.coffee_recipes = {
+            "espresso": {"water": 50, "beans": 18, "milk": 0, "price": 2.50},
+            "americano": {"water": 100, "beans": 18, "milk": 0, "price": 3.00},
+            "latte": {"water": 100, "beans": 18, "milk": 100, "price": 4.00},
+            "cappuccino": {"water": 100, "beans": 18, "milk": 80, "price": 4.00},
+        }
+    
+    def make_coffee(self, coffee_type):
+        coffee_key = coffee_type.lower()
+        
+        if coffee_key not in self.coffee_recipes:
+            return f"Unknown coffee type: {coffee_type}"
+        
+        recipe = self.coffee_recipes[coffee_key]
+        missing = []
+        
+        # Check resources
+        if self.water < recipe["water"]:
+            missing.append("water")
+        if self.beans < recipe["beans"]:
+            missing.append("beans")
+        if self.milk < recipe["milk"]:
+            missing.append("milk")
+        
+        if missing:
+            missing_str = ", ".join(missing)
+            return f"Insufficient resources to make {coffee_type}. Not enough {missing_str}."
+        
+        # Deduct resources
+        self.water -= recipe["water"]
+        self.beans -= recipe["beans"]
+        self.milk -= recipe["milk"]
+        self.cups_made += 1
+        self.profit += recipe["price"]
+        
+        return f"Here is your {coffee_type}! Enjoy!"
+    
+    def refill(self, water=None, beans=None, milk=None):
+        messages = []
+        if water is not None:
+            self.water += water
+            messages.append(f"Water +{water}mL")
+        if beans is not None:
+            self.beans += beans
+            messages.append(f"Beans +{beans}g")
+        if milk is not None:
+            self.milk += milk
+            messages.append(f"Milk +{milk}mL")
+        
+        if messages:
+            return "Refilled: " + ", ".join(messages)
+        else:
+            return "Nothing to refill."
+    
+    def check_resources(self):
+        print("="*35)
+        print(f"Machine: {self.machine_name}")
+        print(f"Water: {self.water}mL")
+        print(f"Beans: {self.beans}g")
+        print(f"Milk: {self.milk}mL")
+        print(f"Cups Made: {self.cups_made}")
+        print(f"Profit: ${self.profit:.2f}")
+        print("="*35)
+
+
+# =========================
+# Sample Testing
+# =========================
+if __name__ == "__main__":
+    # Create a coffee machine
+    my_machine = CoffeeMachine("Kitchen Coffee", 500, 200, 150)
+
+    # Make some coffee
+    print(my_machine.make_coffee("espresso"))
+    print(my_machine.make_coffee("latte"))
+    print(my_machine.make_coffee("americano"))
+    print(my_machine.make_coffee("cappuccino"))
+
+    # Try making coffee when low on resources
+    print(my_machine.make_coffee("latte"))   # Should fail
+
+    # Check resources
+    my_machine.check_resources()
+
+    # Refill
+    print(my_machine.refill(water=300, beans=100, milk=200))
+
+    # Make more coffee
+    print(my_machine.make_coffee("latte"))
+    print(my_machine.make_coffee("cappuccino"))
+
+    # Final check
+    my_machine.check_resources()

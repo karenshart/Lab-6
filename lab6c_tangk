@@ -1,0 +1,155 @@
+"""
+Author: Karen Tang
+Date: May 17, 2026
+FileName: rpg_player.py
+Purpose: Part 2 !!
+"""
+
+
+import random
+
+class Player:
+    def __init__(self, class_name, level, current_exp, health, attributes, inventory):
+        # Basic info
+        self.class_name = class_name
+        self.level = level
+        self.current_exp = current_exp
+        self.health = health
+        self.max_health = health
+        self.attributes = attributes  # [STR, INT, DEX, VIT, CON, CHR]
+        self.inventory = inventory  # list of [item_name, count]
+
+        # Item effects
+        self.item_effects = {
+            "apple": 50,  # restores 50 HP
+            "health potion": "max"  # restores 100 HP + 10% max_health
+        }
+
+    # ---------- LEVELING ----------
+    def level_manager(self):
+        leveled_up = False
+        while True:
+            exp_to_next_lvl = 100 * 1.3 ** (self.level - 1)
+            if self.current_exp >= exp_to_next_lvl:
+                self.current_exp -= exp_to_next_lvl
+                self.level += 1
+                leveled_up = True
+                print(f"Level up! You are now level {self.level}!")
+                print(f"Current attributes: STR={self.attributes[0]}, INT={self.attributes[1]}, DEX={self.attributes[2]}, VIT={self.attributes[3]}, CON={self.attributes[4]}, CHR={self.attributes[5]}")
+                
+                # Ask user which attribute to increase
+                attr_names = ["STR", "INT", "DEX", "VIT", "CON", "CHR"]
+                choice = ""
+                while choice not in attr_names:
+                    choice = input(f"Which attribute would you like to increase? (STR/INT/DEX/VIT/CON/CHR): ").upper()
+                index = attr_names.index(choice)
+                self.attributes[index] += 1
+                print(f"{choice} increased to {self.attributes[index]}!")
+            else:
+                break
+        if not leveled_up:
+            print("No level up yet. Keep gaining EXP!")
+
+    # ---------- ITEM USAGE ----------
+    def use_item(self, item_name):
+        # Check if item exists in inventory
+        for i, item in enumerate(self.inventory):
+            if item[0].lower() == item_name.lower() and item[1] > 0:
+                if item_name.lower() == "apple":
+                    heal_amount = 50
+                elif item_name.lower() == "health potion":
+                    heal_amount = 100 + int(0.1 * self.max_health)
+                else:
+                    return f"{item_name} has no effect!"
+                
+                self.health += heal_amount
+                if self.health > self.max_health:
+                    self.health = self.max_health
+                
+                # Reduce item count
+                self.inventory[i][1] -= 1
+                if self.inventory[i][1] == 0:
+                    self.inventory.pop(i)
+                
+                return f"You used {item_name}. Restored {heal_amount} HP! Current HP: {self.health}/{self.max_health}"
+        return f"You don't have any {item_name}!"
+
+    # ---------- RANDOM ENCOUNTER ----------
+    def random_encounter(self):
+        roll = random.randint(1, 4)
+        if roll == 1:
+            return True
+        else:
+            print(f"You venture deeper... (roll {roll}) ... Nothing here.")
+            return False
+
+    # ---------- COMBAT ----------
+    def combat(self, enemy_name, enemy_hp, enemy_damage):
+        print(f"A {enemy_name} appears! HP: {enemy_hp}")
+        while enemy_hp > 0 and self.health > 0:
+            print(f"Your HP: {self.health}/{self.max_health}")
+            action = input("Action? (attack / use item): ").lower()
+            
+            if action == "attack":
+                damage = self.attributes[0] * 2  # STR x2
+                enemy_hp -= damage
+                print(f"You hit the {enemy_name} for {damage} damage!")
+            
+            elif action == "use item":
+                item_name = input("Which item? (apple / health potion): ")
+                print(self.use_item(item_name))
+            
+            else:
+                print("Invalid action. Try again.")
+                continue
+            
+            # Enemy attacks if still alive
+            if enemy_hp > 0:
+                self.health -= enemy_damage
+                print(f"{enemy_name} hits you for {enemy_damage} damage!")
+        
+        # Check outcome
+        if self.health <= 0:
+            print("You have been defeated...")
+        else:
+            exp_gained = enemy_hp * -1 * 2 + enemy_hp * 2 if enemy_hp < 0 else enemy_hp * 0 + enemy_hp * 2
+            exp_gained = enemy_hp * 2 if enemy_hp <= 0 else enemy_hp * 2
+            print(f"You defeated {enemy_name}! Gained {enemy_hp*2} EXP.")
+            self.current_exp += enemy_hp*2
+            self.level_manager()
+
+
+# ========================
+# Sample Testing
+# ========================
+if __name__ == "__main__":
+    player_dict = {
+        "class": "Warrior",
+        "level": 5,
+        "current_exp": 50,
+        "health": 100,
+        "attributes": [10, 4, 2, 9, 6, 7],
+        "inventory": [["apple", 2], ["health potion", 1]]
+    }
+
+    player = Player(
+        player_dict["class"],
+        player_dict["level"],
+        player_dict["current_exp"],
+        player_dict["health"],
+        player_dict["attributes"],
+        player_dict["inventory"]
+    )
+
+    # Test level up
+    player.level_manager()
+
+    # Test using items
+    print(player.use_item("apple"))
+
+    # Test random encounter
+    if player.random_encounter():
+        print("An enemy appears!")
+
+    # Test combat
+    player.combat("Goblin", 30, 5)

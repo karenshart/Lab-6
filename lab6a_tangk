@@ -1,0 +1,25 @@
+"""
+Author: Karen Tang
+Date: May 17, 2026
+FileName: recursion.py
+Purpose: Lucas numbers
+"""
+
+
+# Recursive function to calculate Lucas numbers
+def lucas_numbers(n):
+    # Base cases
+    if n == 0:
+        return 2
+    elif n == 1:
+        return 1
+    # Recursive case
+    else:
+        return lucas_numbers(n - 1) + lucas_numbers(n - 2)
+
+# Testing the function
+if __name__ == "__main__":
+    print(lucas_numbers(0))   # 2
+    print(lucas_numbers(1))   # 1
+    print(lucas_numbers(5))   # 11
+    print(lucas_numbers(10))  # 123
